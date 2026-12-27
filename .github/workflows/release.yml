@@ -1,0 +1,21 @@
+name: Publish installer
+on:
+  push:
+    branches: ['upload/**']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join the parts, check the file and publish it
+        run: |
+          file=$(cat upload/name.txt)
+          tag=$(cat upload/tag.txt)
+          cat upload/part-* > "$file"
+          echo "$(cat upload/sha256.txt)  $file" | sha256sum -c -
+          gh release create "$tag" "$file" --target main --title "Blooko Academy ${tag#v}" --notes-file upload/notes.txt
+          git push origin --delete "${GITHUB_REF_NAME}"
